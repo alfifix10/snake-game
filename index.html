@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snake</title>
+<style>
+  body{margin:0;background:#111;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;user-select:none}
+  h1{margin:10px 0;color:#4caf50}
+  #score{font-size:20px;margin-bottom:10px}
+  canvas{background:#000;border:3px solid #4caf50;border-radius:8px;box-shadow:0 0 20px rgba(76,175,80,.5);touch-action:none}
+  .hint{margin-top:12px;opacity:.7;font-size:14px}
+  button{margin-top:14px;padding:10px 20px;background:#4caf50;color:#fff;border:0;border-radius:6px;font-size:16px;cursor:pointer}
+  button:hover{background:#45a049}
+</style>
+</head>
+<body>
+<h1>Snake Game</h1>
+<div id="score">Score: 0</div>
+<canvas id="g" width="400" height="400"></canvas>
+<div class="hint">Arrows or WASD - P to pause</div>
+<button id="r">Restart</button>
+<script>
+(()=>{const c=document.getElementById('g'),x=c.getContext('2d'),se=document.getElementById('score'),rb=document.getElementById('r');
+const S=20,C=c.width/S,R=c.height/S;let sn,d,nd,f,sc,al,pa,tm,tr;
+function rs(){sn=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];d={x:1,y:0};nd=d;sc=0;al=1;pa=0;tm=120;pf();se.textContent='Score: 0';clearInterval(tr);tr=setInterval(tk,tm);}
+function pf(){while(1){const p={x:Math.floor(Math.random()*C),y:Math.floor(Math.random()*R)};if(!sn.some(s=>s.x===p.x&&s.y===p.y)){f=p;return;}}}
+function tk(){if(!al||pa){dr();return;}d=nd;const h={x:sn[0].x+d.x,y:sn[0].y+d.y};if(h.x<0||h.x>=C||h.y<0||h.y>=R)return go();if(sn.some(s=>s.x===h.x&&s.y===h.y))return go();sn.unshift(h);if(h.x===f.x&&h.y===f.y){sc++;se.textContent='Score: '+sc;pf();if(tm>60&&sc%5===0){tm-=8;clearInterval(tr);tr=setInterval(tk,tm);}}else sn.pop();dr();}
+function dr(){x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.fillStyle='#e53935';x.beginPath();x.arc(f.x*S+S/2,f.y*S+S/2,S/2-2,0,Math.PI*2);x.fill();sn.forEach((s,i)=>{x.fillStyle=i===0?'#66bb6a':'#4caf50';x.fillRect(s.x*S+1,s.y*S+1,S-2,S-2);});if(!al){x.fillStyle='rgba(0,0,0,.7)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 32px sans-serif';x.textAlign='center';x.fillText('Game Over',c.width/2,c.height/2-10);x.font='18px sans-serif';x.fillText('Score: '+sc,c.width/2,c.height/2+20);}else if(pa){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 28px sans-serif';x.textAlign='center';x.fillText('Paused',c.width/2,c.height/2);}}
+function go(){al=0;dr();}
+const km={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],W:[0,-1],S:[0,1],A:[-1,0],D:[1,0]};
+document.addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P'){pa=!pa;dr();return;}const m=km[e.key];if(!m)return;const[xx,yy]=m;if(xx===-d.x&&yy===-d.y)return;nd={x:xx,y:yy};e.preventDefault();});
+let ts=null;c.addEventListener('touchstart',e=>{ts={x:e.touches[0].clientX,y:e.touches[0].clientY};});
+c.addEventListener('touchend',e=>{if(!ts)return;const dx=e.changedTouches[0].clientX-ts.x,dy=e.changedTouches[0].clientY-ts.y;if(Math.abs(dx)<20&&Math.abs(dy)<20)return;let n;if(Math.abs(dx)>Math.abs(dy))n=dx>0?{x:1,y:0}:{x:-1,y:0};else n=dy>0?{x:0,y:1}:{x:0,y:-1};if(n.x===-d.x&&n.y===-d.y)return;nd=n;});
+rb.addEventListener('click',rs);rs();})();
+</script>
+</body>
+</html>
